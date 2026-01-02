@@ -1,4 +1,4 @@
-package com.afv.pt6_arnau_figueres;
+package com.afv.pt6_arnau_figueres.model;
 
 public class Team {
     private int id;

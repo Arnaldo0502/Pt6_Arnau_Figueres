@@ -56,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
                 .into(imageView);
 
         imageView.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, DetailActivity.class);
+            Intent intent = new Intent(MainActivity.this, DetailTeamsActivity.class);
             intent.putExtra("LEAGUE_NAME", leagueName);
             startActivity(intent);
         });
