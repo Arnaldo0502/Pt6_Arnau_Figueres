@@ -15,9 +15,11 @@ import java.util.List;
 public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAdapter.ViewHolder> {
 
     private List<Team> elements;
+    private String leagueName;
 
-    public MyRecyclerViewAdapter(List<Team> elements) {
+    public MyRecyclerViewAdapter(List<Team> elements, String leagueName) {
         this.elements = elements;
+        this.leagueName = leagueName;
     }
 
     @Override
@@ -60,6 +62,7 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
             intent.putExtra("id", team.getId());
             intent.putExtra("name", team.getName());
             intent.putExtra("abbreviation", team.getAbbreviation());
+            intent.putExtra("LEAGUE_NAME", leagueName);
             
             v.getContext().startActivity(intent);
         }

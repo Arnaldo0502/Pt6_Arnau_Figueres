@@ -1,6 +1,12 @@
 package com.afv.pt6_arnau_figueres;
 
+import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -8,7 +14,23 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+import com.bumptech.glide.Glide;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 public class DataTeamActivity extends AppCompatActivity {
+    private RequestQueue queue = null;
+    private TextView tvTitles;
+    private TextView tvTeamStadium;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,5 +42,82 @@ public class DataTeamActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        Button btnBack = findViewById(R.id.btnBackData);
+        btnBack.setOnClickListener(v -> finish());
+
+        // Referenciem els TextViews
+        TextView tvName = findViewById(R.id.tvTeamName);
+        TextView tvAbbr = findViewById(R.id.tvTeamAbbreviation);
+        tvTitles = findViewById(R.id.tvTitles);
+        tvTeamStadium = findViewById(R.id.tvTeam_stadium);
+        ImageView imgEscudo = findViewById(R.id.imgEscudo);
+
+        // Recollim les dades de l'intent
+        String leagueName = getIntent().getStringExtra("LEAGUE_NAME");
+        String name = getIntent().getStringExtra("name");
+        String abbreviation = getIntent().getStringExtra("abbreviation");
+
+        if (name != null) tvName.setText(name);
+        if (abbreviation != null) tvAbbr.setText(abbreviation);
+
+        if (leagueName != null && abbreviation != null) {
+            String leagueLower = leagueName.toLowerCase();
+            String abbrLower = abbreviation.toLowerCase();
+
+            // Configurar URL del JSON i carregar dades
+            String urlJson = "https://www.vidalibarraquer.net/android/sports/" + leagueLower + "/" + abbrLower + ".json";
+            loadData(urlJson);
+
+            // Configurar URL de la imatge i carregar-la
+            String urlPNG = "https://www.vidalibarraquer.net/android/sports/" + leagueLower + "/" + abbrLower + ".png";
+            configureImage(imgEscudo, urlPNG);
+        } else {
+            Toast.makeText(this, "Falten dades de la lliga o de l'equip", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void loadData(String URL) {
+        if (queue == null) {
+            queue = Volley.newRequestQueue(this);
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, URL, null,
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        try {
+                            // Estructura: {"data": [{"titles": "1", "team_stadium": "Chase Field"}]}
+                            JSONArray dataArray = response.getJSONArray("data");
+                            if (dataArray.length() > 0) {
+                                JSONObject obj = dataArray.getJSONObject(0);
+                                String titles = obj.getString("titles");
+                                String stadium = obj.getString("team_stadium");
+
+                                // Actualitzem la UI amb les dades rebudes
+                                tvTitles.setText("Titles: " + titles);
+                                tvTeamStadium.setText("Stadium: " + stadium);
+                            }
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                            Toast.makeText(DataTeamActivity.this, "Error en processar JSON", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Toast.makeText(DataTeamActivity.this, "Error de xarxa: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+        queue.add(request);
+    }
+
+    private void configureImage(ImageView imageView, String url) {
+        Glide.with(this)
+                .load(url)
+                .placeholder(R.drawable.ic_launcher_background)
+                .error(R.drawable.ic_launcher_foreground)
+                .into(imageView);
     }
 }
