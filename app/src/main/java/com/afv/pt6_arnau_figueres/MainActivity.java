@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -63,7 +64,10 @@ public class MainActivity extends AppCompatActivity {
         ImageView img5 = findViewById(R.id.img5);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        String baseUrl = prefs.getString("url_json", "https://www.vidalibarraquer.net/android/sports/");
+        String baseUrl = prefs.getString("url_json","");
+        TextView tvUrlActual = findViewById(R.id.tvUrlActual);
+        tvUrlActual.setText("URL Base\n" + baseUrl);
+
 
         String url1 = baseUrl + "mlb.png";
         String url2 = baseUrl + "mls.png";
