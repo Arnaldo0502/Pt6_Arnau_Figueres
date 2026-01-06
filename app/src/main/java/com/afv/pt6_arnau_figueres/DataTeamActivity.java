@@ -1,7 +1,6 @@
 package com.afv.pt6_arnau_figueres;
 
-import android.annotation.SuppressLint;
-import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -13,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.PreferenceManager;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -62,16 +62,23 @@ public class DataTeamActivity extends AppCompatActivity {
         if (abbreviation != null) tvAbbr.setText(abbreviation);
 
         if (leagueName != null && abbreviation != null) {
-            String leagueLower = leagueName.toLowerCase();
-            String abbrLower = abbreviation.toLowerCase();
+            if (NetworkUtils.hiHaConnexio(this)) {
+                String leagueLower = leagueName.toLowerCase();
+                String abbrLower = abbreviation.toLowerCase();
 
-            // Configurar URL del JSON i carregar dades
-            String urlJson = "https://www.vidalibarraquer.net/android/sports/" + leagueLower + "/" + abbrLower + ".json";
-            loadData(urlJson);
+                SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+                String baseUrl = prefs.getString("url_json", "https://www.vidalibarraquer.net/android/sports/");
 
-            // Configurar URL de la imatge i carregar-la
-            String urlPNG = "https://www.vidalibarraquer.net/android/sports/" + leagueLower + "/" + abbrLower + ".png";
-            configureImage(imgEscudo, urlPNG);
+                // Configurar URL del JSON i carregar dades
+                String urlJson = baseUrl + leagueLower + "/" + abbrLower + ".json";
+                loadData(urlJson);
+
+                // Configurar URL de la imatge i carregar-la
+                String urlPNG = baseUrl + leagueLower + "/" + abbrLower + ".png";
+                configureImage(imgEscudo, urlPNG);
+            } else {
+                Toast.makeText(this, "No hi ha connexió a internet", Toast.LENGTH_SHORT).show();
+            }
         } else {
             Toast.makeText(this, "Falten dades de la lliga o de l'equip", Toast.LENGTH_SHORT).show();
         }
@@ -87,16 +94,14 @@ public class DataTeamActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            // Estructura: {"data": [{"titles": "1", "team_stadium": "Chase Field"}]}
                             JSONArray dataArray = response.getJSONArray("data");
                             if (dataArray.length() > 0) {
                                 JSONObject obj = dataArray.getJSONObject(0);
                                 String titles = obj.getString("titles");
                                 String stadium = obj.getString("team_stadium");
 
-                                // Actualitzem la UI amb les dades rebudes
-                                tvTitles.setText("Titles: " + titles);
-                                tvTeamStadium.setText("Stadium: " + stadium);
+                                tvTitles.setText("Tituls totals: " + titles);
+                                tvTeamStadium.setText("Estadi de l'equip: " + stadium);
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="url_entries">
+        <item>Sports</item>
+        <item>Leagues</item>
+    </string-array>
+    <string-array name="url_values">
+        <item>https://www.vidalibarraquer.net/android/sports/</item>
+        <item>https://www.vidalibarraquer.net/android/leagues/</item>
+    </string-array>
+</resources>

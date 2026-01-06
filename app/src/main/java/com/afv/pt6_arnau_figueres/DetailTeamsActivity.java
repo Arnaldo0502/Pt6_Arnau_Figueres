@@ -1,16 +1,13 @@
 package com.afv.pt6_arnau_figueres;
 
-import android.content.Context;
-import android.net.ConnectivityManager;
-import android.net.NetworkCapabilities;
-import android.net.NetworkInfo;
-import android.os.Build;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -53,9 +50,12 @@ public class DetailTeamsActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
         
         if (leagueName != null) {
-            tvLeagueName.setText("Liga " + leagueName);
-            if (hiHaConnexio()) {
-                String urlLliga = "https://www.vidalibarraquer.net/android/sports/" + leagueName.toLowerCase() + ".json";
+            tvLeagueName.setText("Lliga " + leagueName);
+            if (NetworkUtils.hiHaConnexio(this)) {
+                SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+                String baseUrl = prefs.getString("url_json", "https://www.vidalibarraquer.net/android/sports/");
+                
+                String urlLliga = baseUrl + leagueName.toLowerCase() + ".json";
                 loadData(urlLliga);
             } else {
                 Toast.makeText(this, "No hi ha connexió a internet", Toast.LENGTH_SHORT).show();
@@ -98,17 +98,5 @@ public class DetailTeamsActivity extends AppCompatActivity {
                     }
         });
         queue.add(request);
-    }
-
-    private boolean hiHaConnexio() {
-        ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.getActiveNetwork());
-            return capabilities != null && (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || 
-                   capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR));
-        } else {
-            NetworkInfo activeNetwork = connectivityManager.getActiveNetworkInfo();
-            return activeNetwork != null && activeNetwork.isConnected();
-        }
     }
 }

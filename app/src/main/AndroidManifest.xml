@@ -14,12 +14,16 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PT6_Arnau_Figueres">
+        
+        <activity
+            android:name=".ConfiguracioActivity"
+            android:exported="false"
+            android:label="Configuració" />
+            
         <activity
             android:name=".DataTeamActivity"
             android:exported="false" />
-        <activity
-            android:name=".DetailDataActivity"
-            android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

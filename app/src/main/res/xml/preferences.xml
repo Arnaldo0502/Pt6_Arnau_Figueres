@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <androidx.preference.PreferenceCategory android:title="Configuració de dades">
+        <androidx.preference.ListPreference
+            android:key="url_json"
+            android:title="URL del fitxer JSON"
+            android:summary="Selecciona la URL base per als fitxers JSON"
+            android:defaultValue="https://www.vidalibarraquer.net/android/sports/"
+            android:entries="@array/url_entries"
+            android:entryValues="@array/url_values"
+            android:dialogTitle="Selecciona una URL" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.Preference
+        android:key="tornar_enrere"
+        android:title="Tornar enrere"
+        android:summary="Torna a la pantalla principal" />
+
+</androidx.preference.PreferenceScreen>
